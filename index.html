@@ -115,11 +115,9 @@
   }
   @media (max-width: 768px) {
     #sidebar {
-      position: fixed; left: -220px; top: 0; height: 100vh;
-      z-index: 500; transition: left 0.3s ease;
-      width: 220px;
+      position: static; height: auto;
+      border-right: none; border-bottom: 1px solid var(--border);
     }
-    #sidebar.open { left: 0; }
   }
   .sidebar-header { padding: 0 20px 20px; border-bottom: 1px solid var(--border2); }
   .ship-id { font-size: 9px; color: var(--p-dim); letter-spacing: 2px; margin-bottom: 4px; }
@@ -168,9 +166,6 @@
   }
   @media (max-width: 900px) {
     #hero { grid-template-columns: 1fr; padding: 48px 24px 32px; }
-  }
-  @media (max-width: 768px) {
-    #hero { padding-top: 76px; }
   }
   .hero-eyebrow { font-size: 10px; color: var(--p-dim); letter-spacing: 3px; margin-bottom: 12px; }
   .hero-name {
@@ -315,15 +310,6 @@
   }
   .tweak-btn.active { border-color: var(--p); color: var(--p); background: rgba(200,255,0,0.08); }
 
-  /* Hamburger for mobile */
-  #menu-btn {
-    display: none; position: fixed; top: 16px; left: 16px;
-    z-index: 600; background: var(--surface); border: 1px solid var(--border);
-    color: var(--p); padding: 8px 12px; font-family: var(--font-mono);
-    font-size: 12px; cursor: pointer;
-  }
-  @media (max-width: 768px) { #menu-btn { display: block; } }
-
   /* Scrollbar */
   ::-webkit-scrollbar { width: 4px; }
   ::-webkit-scrollbar-track { background: var(--bg); }
@@ -333,7 +319,6 @@
 <body>
 <a href="#main" class="skip-link">Skip to main content</a>
 <div id="boot-screen" role="status" aria-live="polite" aria-label="System booting"></div>
-<button id="menu-btn" aria-label="Toggle navigation" aria-expanded="false">☰ NAV</button>
 <div id="app" style="opacity:0"></div>
 
 <script type="text/babel">
@@ -898,7 +883,6 @@ function App() {
   const [activeSection, setActiveSection] = useState('about');
   const [tweaks, setTweaks] = useState(TWEAK_DEFAULTS);
   const [tweaksVisible, setTweaksVisible] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Intersection observer for active section
   useEffect(() => {
@@ -928,24 +912,6 @@ function App() {
     const top = el.getBoundingClientRect().top + window.scrollY - 20;
     window.scrollTo({ top, behavior: 'smooth' });
     setActiveSection(id);
-    setSidebarOpen(false);
-  }, []);
-
-  // Mobile sidebar toggle
-  useEffect(() => {
-    const btn = document.getElementById('menu-btn');
-    if (!btn) return;
-    const toggle = () => {
-      setSidebarOpen(o => {
-        const next = !o;
-        btn.setAttribute('aria-expanded', String(next));
-        const sidebar = document.getElementById('sidebar');
-        if (sidebar) sidebar.classList.toggle('open', next);
-        return next;
-      });
-    };
-    btn.addEventListener('click', toggle);
-    return () => btn.removeEventListener('click', toggle);
   }, []);
 
   return (
