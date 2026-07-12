@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WARREN PETT // CREW MANIFEST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg:       #090908;
+    --surface:  #111210;
+    --border:   #2a3a10;
+    --border2:  #1a2408;
+    --p:        #c8ff00;
+    --p-dim:    #5a8000;
+    --p-glow:   #c8ff0033;
+    --amber:    #e8a020;
+    --amber-dim:#7a4a08;
+    --red:      #ff4040;
+    --muted:    #3a4a20;
+    --text-body:#a8c060;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-body: 'Space Grotesk', sans-serif;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--p);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* Skip link for accessibility */
+  .skip-link {
+    position: absolute; top: -999px; left: 0; padding: 8px 16px;
+    background: var(--p); color: var(--bg); font-family: var(--font-mono);
+    font-size: 13px; z-index: 9999; text-decoration: none;
+  }
+  .skip-link:focus { top: 0; }
+
+  /* Scanline overlay */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px
+    );
+    pointer-events: none; z-index: 9000;
+  }
+
+  /* Glow text effect */
+  .glow { text-shadow: 0 0 8px var(--p-glow), 0 0 20px var(--p-glow); }
+  .glow-amber { text-shadow: 0 0 8px rgba(232,160,32,0.4); }
+
+  /* Bracket corners utility */
+  .bracket {
+    position: relative; padding: 12px 16px;
+  }
+  .bracket::before, .bracket::after {
+    content: ''; position: absolute;
+    width: 10px; height: 10px;
+  }
+  .bracket::before {
+    top: 0; left: 0;
+    border-top: 1px solid var(--p-dim);
+    border-left: 1px solid var(--p-dim);
+  }
+  .bracket::after {
+    bottom: 0; right: 0;
+    border-bottom: 1px solid var(--p-dim);
+    border-right: 1px solid var(--p-dim);
+  }
+
+  /* Boot screen */
+  #boot-screen {
+    position: fixed; inset: 0; background: var(--bg);
+    z-index: 8000; display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 10vw; font-family: var(--font-mono);
+  }
+  #boot-screen.hidden { display: none; }
+  .boot-line { font-size: 14px; line-height: 1.8; color: var(--p); }
+  .boot-line.dim { color: var(--p-dim); }
+  .boot-line.amber { color: var(--amber); }
+  .boot-line.red { color: var(--red); }
+  .cursor-blink { animation: blink 0.8s step-end infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* Layout */
+  #app {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 100vh;
+  }
+  @media (max-width: 768px) {
+    #app { grid-template-columns: 1fr; }
+  }
+
+  /* Sidebar */
+  #sidebar {
+    position: sticky; top: 0; height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 24px 0; overflow: hidden;
+  }
+  @media (max-width: 768px) {
+    #sidebar {
+      position: fixed; left: -220px; top: 0; height: 100vh;
+      z-index: 500; transition: left 0.3s ease;
+      width: 220px;
+    }
+    #sidebar.open { left: 0; }
+  }
+  .sidebar-header { padding: 0 20px 20px; border-bottom: 1px solid var(--border2); }
+  .ship-id { font-size: 9px; color: var(--p-dim); letter-spacing: 2px; margin-bottom: 4px; }
+  .ship-name { font-size: 16px; color: var(--p); letter-spacing: 1px; }
+  .crew-id { font-size: 10px; color: var(--amber); margin-top: 4px; }
+
+  nav { padding: 20px 0; flex: 1; }
+  nav ul { list-style: none; }
+  nav li { }
+  nav a {
+    display: block; padding: 10px 20px;
+    font-size: 12px; letter-spacing: 2px;
+    color: var(--p-dim); text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+    text-transform: uppercase;
+  }
+  nav a:hover, nav a.active {
+    color: var(--p); border-left-color: var(--p);
+    background: rgba(200,255,0,0.04);
+  }
+  nav a:focus-visible {
+    outline: 1px solid var(--p); outline-offset: -1px;
+  }
+  .nav-prefix { color: var(--muted); margin-right: 8px; }
+  nav a.active .nav-prefix, nav a:hover .nav-prefix { color: var(--p-dim); }
+
+  .sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--border2); font-size: 10px; }
+  .status-row { display: flex; justify-content: space-between; color: var(--p-dim); margin-bottom: 4px; }
+  .status-ok { color: var(--p); }
+  .status-warn { color: var(--amber); }
+
+  .clock { font-size: 18px; color: var(--p); margin-top: 10px; letter-spacing: 2px; }
+
+  /* Main content */
+  main { padding: 0; overflow-x: hidden; }
+
+  /* Hero section */
+  #hero {
+    padding: 60px 48px 48px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 40px;
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    #hero { grid-template-columns: 1fr; padding: 48px 24px 32px; }
+  }
+  .hero-eyebrow { font-size: 10px; color: var(--p-dim); letter-spacing: 3px; margin-bottom: 12px; }
+  .hero-name {
+    font-size: clamp(36px, 5vw, 64px);
+    letter-spacing: 4px; line-height: 1.1;
+    color: var(--p);
+  }
+  .hero-tagline {
+    font-family: var(--font-body); font-weight: 300;
+    font-size: 16px; color: var(--text-body);
+    margin-top: 16px; max-width: 480px; line-height: 1.6;
+  }
+  .hero-meta { margin-top: 24px; font-size: 11px; color: var(--p-dim); }
+  .hero-meta span { margin-right: 24px; }
+  .hero-meta span::before { content: '— '; }
+
+  /* Section base */
+  .section { padding: 48px; border-bottom: 1px solid var(--border2); }
+  @media (max-width: 900px) { .section { padding: 32px 24px; } }
+
+  .section-label {
+    font-size: 9px; letter-spacing: 3px;
+    color: var(--p-dim); text-transform: uppercase;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .section-title {
+    font-size: 22px; letter-spacing: 2px;
+    color: var(--p); margin-bottom: 28px;
+  }
+
+  /* About */
+  .about-grid { display: grid; grid-template-columns: 1fr 200px; gap: 40px; }
+  @media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; } }
+  .about-body { font-family: var(--font-body); font-size: 15px; color: var(--text-body); line-height: 1.8; }
+  .about-body p + p { margin-top: 16px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 16px; margin-bottom: 12px;
+  }
+  .stat-label { font-size: 9px; color: var(--p-dim); letter-spacing: 2px; margin-bottom: 4px; }
+  .stat-value { font-size: 20px; color: var(--p); }
+
+  /* Skills bar */
+  .skill-row { margin-bottom: 14px; }
+  .skill-name { font-size: 11px; color: var(--p-dim); letter-spacing: 1px; margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .skill-bar { height: 2px; background: var(--border); }
+  .skill-fill { height: 100%; background: var(--p); transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+
+  /* Projects */
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .project-card {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 20px; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+  .project-card:hover { border-color: var(--p); background: rgba(200,255,0,0.03); }
+  .project-card:focus-visible { outline: 1px solid var(--p); }
+  .project-status {
+    font-size: 9px; letter-spacing: 2px; margin-bottom: 12px;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .dot-green { background: var(--p); box-shadow: 0 0 6px var(--p); }
+  .dot-amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .dot-red { background: var(--red); }
+  .project-name { font-size: 15px; color: var(--p); margin-bottom: 8px; letter-spacing: 1px; }
+  .project-desc { font-family: var(--font-body); font-size: 13px; color: var(--text-body); line-height: 1.6; }
+  .project-tags { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 9px; letter-spacing: 1px; padding: 3px 8px;
+    border: 1px solid var(--border); color: var(--p-dim);
+    text-transform: uppercase;
+  }
+
+  /* Blog */
+  .blog-list { display: flex; flex-direction: column; gap: 0; }
+  .blog-entry {
+    padding: 20px 0; border-bottom: 1px solid var(--border2);
+    display: grid; grid-template-columns: 100px 1fr;
+    gap: 24px; cursor: pointer;
+    transition: color 0.15s;
+  }
+  .blog-entry:last-child { border-bottom: none; }
+  .blog-entry:hover .blog-title { color: var(--p); text-shadow: 0 0 8px var(--p-glow); }
+  .blog-date { font-size: 11px; color: var(--p-dim); padding-top: 3px; }
+  .blog-title { font-size: 15px; color: var(--text-body); margin-bottom: 6px; transition: color 0.15s; }
+  .blog-excerpt { font-family: var(--font-body); font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* Resume */
+  .resume-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  @media (max-width: 900px) { .resume-grid { grid-template-columns: 1fr; } }
+  .resume-section { margin-bottom: 32px; }
+  .resume-section-title { font-size: 11px; letter-spacing: 3px; color: var(--amber); margin-bottom: 16px; text-transform: uppercase; }
+  .resume-entry { margin-bottom: 20px; padding-left: 12px; border-left: 1px solid var(--border); }
+  .resume-role { font-size: 14px; color: var(--p); margin-bottom: 2px; }
+  .resume-org { font-size: 11px; color: var(--p-dim); margin-bottom: 4px; }
+  .resume-period { font-size: 10px; color: var(--amber-dim); letter-spacing: 1px; }
+  .resume-desc { font-family: var(--font-body); font-size: 13px; color: var(--text-body); margin-top: 6px; line-height: 1.6; }
+
+  /* Contact */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .contact-grid { grid-template-columns: 1fr; } }
+  .contact-link {
+    display: flex; gap: 16px; align-items: center;
+    padding: 20px; border: 1px solid var(--border);
+    text-decoration: none; color: var(--p-dim);
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+    font-size: 13px;
+  }
+  .contact-link:hover { border-color: var(--p); color: var(--p); background: rgba(200,255,0,0.03); }
+  .contact-link:focus-visible { outline: 1px solid var(--p); }
+  .contact-icon { font-size: 22px; width: 32px; text-align: center; flex-shrink: 0; }
+  .contact-name { font-size: 13px; letter-spacing: 1px; }
+  .contact-handle { font-size: 11px; color: var(--p-dim); margin-top: 2px; }
+
+  /* Tweaks panel */
+  #tweaks-panel {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface); border: 1px solid var(--p-dim);
+    padding: 16px; width: 220px; z-index: 7000;
+    font-size: 12px; display: none;
+  }
+  #tweaks-panel.visible { display: block; }
+  .tweaks-title { font-size: 10px; letter-spacing: 2px; color: var(--amber); margin-bottom: 14px; text-transform: uppercase; }
+  .tweak-row { margin-bottom: 12px; }
+  .tweak-label { font-size: 10px; color: var(--p-dim); letter-spacing: 1px; margin-bottom: 6px; display: block; }
+  .tweak-select, .tweak-input {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    color: var(--p); font-family: var(--font-mono); font-size: 11px;
+    padding: 5px 8px; appearance: none;
+  }
+  .tweak-toggle { display: flex; gap: 6px; }
+  .tweak-btn {
+    flex: 1; padding: 5px; border: 1px solid var(--border);
+    background: transparent; color: var(--p-dim);
+    font-family: var(--font-mono); font-size: 10px;
+    cursor: pointer; letter-spacing: 1px; transition: all 0.15s;
+  }
+  .tweak-btn.active { border-color: var(--p); color: var(--p); background: rgba(200,255,0,0.08); }
+
+  /* Hamburger for mobile */
+  #menu-btn {
+    display: none; position: fixed; top: 16px; left: 16px;
+    z-index: 600; background: var(--surface); border: 1px solid var(--border);
+    color: var(--p); padding: 8px 12px; font-family: var(--font-mono);
+    font-size: 12px; cursor: pointer;
+  }
+  @media (max-width: 768px) { #menu-btn { display: block; } }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to main content</a>
+<div id="boot-screen" role="status" aria-live="polite" aria-label="System booting"></div>
+<button id="menu-btn" aria-label="Toggle navigation" aria-expanded="false">☰ NAV</button>
+<div id="app" style="opacity:0"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "scanlines": true,
+  "glowIntensity": "off",
+  "accentColor": "AMB"
+}/*EDITMODE-END*/;
+
+// ─── Radar Component ─────────────────────────────────────────────────────────
+function Radar({ size = 160 }) {
+  const canvasRef = useRef(null);
+  const angleRef = useRef(0);
+  const rafRef = useRef(null);
+  const trailRef = useRef([]);
+  const blipsRef = useRef([
+    { angle: 0.8, dist: 0.55, id: 1 },
+    { angle: 2.1, dist: 0.75, id: 2 },
+    { angle: 3.8, dist: 0.4,  id: 3 },
+    { angle: 5.0, dist: 0.65, id: 4 },
+  ]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const cx = size / 2, cy = size / 2, r = size / 2 - 8;
+
+    function draw() {
+      ctx.clearRect(0, 0, size, size);
+
+      // Grid rings
+      ctx.strokeStyle = 'rgba(200,255,0,0.12)';
+      ctx.lineWidth = 0.5;
+      for (let i = 1; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * (i / 3), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // Cross hairs
+      ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r);
+      ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
+      ctx.stroke();
+
+      // Sweep trail
+      const sweepGrad = ctx.createConicalGradient
+        ? null : null; // fallback below
+      const trailLen = Math.PI * 0.6;
+      for (let i = 0; i < 60; i++) {
+        const a = angleRef.current - (trailLen * i / 60);
+        const alpha = (1 - i / 60) * 0.35;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, a, a + trailLen / 60);
+        ctx.lineTo(cx, cy);
+        ctx.fillStyle = `rgba(200,255,0,${alpha})`;
+        ctx.fill();
+      }
+
+      // Sweep line
+      ctx.save();
+      ctx.strokeStyle = 'rgba(200,255,0,0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.shadowColor = '#c8ff00';
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(angleRef.current) * r, cy + Math.sin(angleRef.current) * r);
+      ctx.stroke();
+      ctx.restore();
+
+      // Blips
+      blipsRef.current.forEach(b => {
+        const diffAngle = ((angleRef.current - b.angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        if (diffAngle < Math.PI * 0.65) {
+          const alpha = 1 - diffAngle / (Math.PI * 0.65);
+          const bx = cx + Math.cos(b.angle) * b.dist * r;
+          const by = cy + Math.sin(b.angle) * b.dist * r;
+          ctx.save();
+          ctx.fillStyle = `rgba(200,255,0,${alpha * 0.9})`;
+          ctx.shadowColor = '#c8ff00';
+          ctx.shadowBlur = 8 * alpha;
+          ctx.beginPath();
+          ctx.arc(bx, by, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      // Outer ring
+      ctx.strokeStyle = 'rgba(200,255,0,0.3)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Center dot
+      ctx.fillStyle = 'rgba(200,255,0,0.8)';
+      ctx.beginPath(); ctx.arc(cx, cy, 2, 0, Math.PI * 2); ctx.fill();
+
+      angleRef.current = (angleRef.current + 0.018) % (Math.PI * 2);
+      rafRef.current = requestAnimationFrame(draw);
+    }
+    draw();
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [size]);
+
+  return (
+    <div style={{position:'relative', display:'inline-block'}}>
+      <canvas ref={canvasRef} width={size} height={size}
+        aria-label="Motion tracker radar display" role="img" />
+      <div style={{
+        position:'absolute', bottom:0, left:0, right:0,
+        textAlign:'center', fontSize:'9px', letterSpacing:'2px',
+        color:'rgba(200,255,0,0.4)', paddingBottom:'2px'
+      }}>MU/TH/UR 6000</div>
+    </div>
+  );
+}
+
+// ─── Clock ────────────────────────────────────────────────────────────────────
+function LiveClock() {
+  const [time, setTime] = useState('');
+  useEffect(() => {
+    const tick = () => {
+      const d = new Date();
+      setTime(d.toTimeString().slice(0,8));
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return <div className="clock glow">{time}</div>;
+}
+
+// ─── Sidebar ──────────────────────────────────────────────────────────────────
+const NAV_ITEMS = [
+  { id: 'about',    label: 'About' },
+  { id: 'projects', label: 'Lab' },
+  { id: 'blog',     label: 'Log' },
+  { id: 'resume',   label: 'Manifest' },
+  { id: 'contact',  label: 'Comms' },
+];
+
+function Sidebar({ activeSection, onNav }) {
+  return (
+    <aside id="sidebar" role="navigation" aria-label="Main navigation">
+      <div className="sidebar-header">
+        <div className="ship-id">USCSS</div>
+        <div className="ship-name glow">NOSTROMO</div>
+        <div className="crew-id">CREW: W. PETT // ENGINEER</div>
+      </div>
+      <nav>
+        <ul>
+          {NAV_ITEMS.map((item, i) => (
+            <li key={item.id}>
+              <a href={`#${item.id}`}
+                 className={activeSection === item.id ? 'active' : ''}
+                 onClick={e => { e.preventDefault(); onNav(item.id); }}
+                 aria-current={activeSection === item.id ? 'page' : undefined}>
+                <span className="nav-prefix">{String(i+1).padStart(2,'0')}.</span>
+                {item.label.toUpperCase()}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="sidebar-footer">
+        <div className="status-row">
+          <span>LIFE SUPPORT</span>
+          <span className="status-ok">NOMINAL</span>
+        </div>
+        <div className="status-row">
+          <span>REACTOR</span>
+          <span className="status-ok">ONLINE</span>
+        </div>
+        <div className="status-row">
+          <span>HULL</span>
+          <span className="status-warn">MINOR DMG</span>
+        </div>
+        <LiveClock />
+        <div style={{fontSize:'9px',color:'var(--p-dim)',marginTop:'6px',letterSpacing:'1px'}}>
+          EARTH DATE: {new Date().toISOString().slice(0,10)}
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+// ─── Hero ─────────────────────────────────────────────────────────────────────
+function Hero() {
+  return (
+    <section id="hero" aria-label="Introduction">
+      <div>
+        <div className="hero-eyebrow">USCSS NOSTROMO // CREW MANIFEST // ACTIVE</div>
+        <h1 className="hero-name glow">WARREN<br/>PETT</h1>
+        <p className="hero-tagline">
+          Jack of all trades, master of none.<br/>
+          Engineer · DevOps · Web Developer
+        </p>
+        <div className="hero-meta">
+          <span>VESSEL 180924609</span>
+          <span>REG. WEYLAND-YUTANI</span>
+          <span>STATUS: ACTIVE</span>
+        </div>
+      </div>
+      <div style={{display:'flex', flexDirection:'column', alignItems:'center', gap:'8px'}}>
+        <Radar size={160} />
+        <div style={{fontSize:'9px', color:'var(--p-dim)', letterSpacing:'2px'}}>
+          MOTION TRACKER
+        </div>
+        <div style={{fontSize:'9px', color:'var(--p-dim)', letterSpacing:'1px'}}>
+          4 CONTACTS DETECTED
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── About ────────────────────────────────────────────────────────────────────
+function About() {
+  const skills = [
+    { name: 'DevOps / Infrastructure', pct: 88 },
+    { name: 'Web Development', pct: 82 },
+    { name: 'Systems Engineering', pct: 79 },
+    { name: 'Automation & Scripting', pct: 85 },
+    { name: 'Cloud Architecture', pct: 74 },
+  ];
+  const [animated, setAnimated] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    const obs = new IntersectionObserver(([e]) => { if(e.isIntersecting) setAnimated(true); }, { threshold: 0.2 });
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <section id="about" className="section" ref={ref} aria-labelledby="about-heading">
+      <div className="section-label">01 // PERSONNEL FILE</div>
+      <h2 className="section-title" id="about-heading">ABOUT</h2>
+      <div className="about-grid">
+        <div>
+          <div className="about-body">
+            <p>
+              Engineer, tinkerer, and lifelong learner operating somewhere between the
+              server room and the command line. With a background spanning DevOps
+              pipelines, web platforms, and systems automation, I build things
+              that keep the lights on — and occasionally, things that shouldn't exist.
+            </p>
+            <p>
+              When I'm not debugging deployments at 2am or wrangling containers into
+              submission, I'm writing about the technical rabbit holes I fall into and
+              cataloguing projects that never quite felt finished.
+            </p>
+            <p>
+              <span style={{color:'var(--amber)'}}>Current focus:</span> Infrastructure
+              as Code, observability tooling, and making the web a slightly less
+              painful place to build things.
+            </p>
+          </div>
+          <div style={{marginTop:'28px'}}>
+            <div className="section-label" style={{marginBottom:'16px'}}>SYSTEM PROFICIENCIES</div>
+            {skills.map(s => (
+              <div className="skill-row" key={s.name}>
+                <div className="skill-name">
+                  <span>{s.name.toUpperCase()}</span>
+                  <span style={{color:'var(--p)'}}>{s.pct}%</span>
+                </div>
+                <div className="skill-bar">
+                  <div className="skill-fill" style={{width: animated ? `${s.pct}%` : '0%'}} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          {[
+            { label: 'CREW DESIGNATION', value: 'W. PETT' },
+            { label: 'RANK', value: 'ENGINEER' },
+            { label: 'CLEARANCE', value: 'LEVEL 3' },
+            { label: 'YEARS SERVICE', value: '10+' },
+          ].map(s => (
+            <div className="stat-card" key={s.label}>
+              <div className="stat-label">{s.label}</div>
+              <div className="stat-value glow">{s.value}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── Projects ─────────────────────────────────────────────────────────────────
+function Projects() {
+  const projects = [
+    { name: 'TERRAFORM SCAFFOLD', status: 'active', color: 'green', desc: 'Opinionated IaC scaffold for multi-environment AWS deployments. Zero to production in under an hour.', tags: ['terraform','aws','devops'] },
+    { name: 'HOMELAB K8S', status: 'active', color: 'green', desc: 'Bare-metal Kubernetes cluster running on recycled hardware. Monitoring, ingress, storage — the full stack.', tags: ['kubernetes','self-hosted','linux'] },
+    { name: 'GHOST CMS DEPLOY', status: 'warning', color: 'amber', desc: 'Containerised Ghost blog with automated backups, CDN integration, and one-command restore capability.', tags: ['docker','ghost','nginx'] },
+    { name: 'ALERTMANAGER CONFIG', status: 'active', color: 'green', desc: 'Prometheus + Alertmanager rules with PagerDuty routing for a multi-service platform.', tags: ['prometheus','observability'] },
+    { name: 'CLI TOOLKIT', status: 'archived', color: 'red', desc: 'Personal collection of bash/Python utilities for routine sysadmin tasks. Lightly documented.', tags: ['python','bash','tooling'] },
+    { name: 'THIS SITE', status: 'active', color: 'green', desc: 'Because every engineer should have a corner of the internet that is entirely theirs.', tags: ['web','design','html'] },
+  ];
+  const dotClass = { green: 'dot-green', amber: 'dot-amber', red: 'dot-red' };
+  const statusLabel = { green: 'ACTIVE', amber: 'IN PROGRESS', red: 'ARCHIVED' };
+
+  return (
+    <section id="projects" className="section" aria-labelledby="projects-heading">
+      <div className="section-label">02 // MISSION LOG</div>
+      <h2 className="section-title" id="projects-heading">LAB</h2>
+      <div className="projects-grid">
+        {projects.map(p => (
+          <article key={p.name} className="project-card" tabIndex={0}
+            role="article" aria-label={`${p.name}: ${p.desc}`}>
+            <div className="project-status" aria-label={`Status: ${statusLabel[p.color]}`}>
+              <span className={`dot ${dotClass[p.color]}`} aria-hidden="true" />
+              <span style={{color: p.color === 'green' ? 'var(--p-dim)' : p.color === 'amber' ? 'var(--amber-dim)' : 'var(--muted)'}}>
+                {statusLabel[p.color]}
+              </span>
+            </div>
+            <div className="project-name">{p.name}</div>
+            <div className="project-desc">{p.desc}</div>
+            <div className="project-tags">
+              {p.tags.map(t => <span className="tag" key={t}>{t}</span>)}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ─── Blog ─────────────────────────────────────────────────────────────────────
+function Blog() {
+  const posts = [
+    { date: '2026.03.18', title: 'Why I stopped fighting Kubernetes and started learning it', excerpt: 'Three years of cargo-culting YAML and I finally understand what a Pod actually is.' },
+    { date: '2026.02.04', title: 'Terraform at scale: the things they don\'t tell you', excerpt: 'State file locking, module versioning, and the art of not blowing up prod.' },
+    { date: '2025.12.30', title: 'Homelab 2025 retrospective', excerpt: 'What I built, what I broke, and what\'s still running 6 months later.' },
+    { date: '2025.10.12', title: 'On being a generalist in a world of specialists', excerpt: 'The quiet superpower of knowing a bit about everything and the anxiety that comes with it.' },
+    { date: '2025.08.19', title: 'Observability vs monitoring — a practical distinction', excerpt: 'Dashboards are not observability. Here is what that phrase actually means.' },
+  ];
+
+  return (
+    <section id="blog" className="section" aria-labelledby="blog-heading">
+      <div className="section-label">03 // TRANSMISSION LOG</div>
+      <h2 className="section-title" id="blog-heading">LOG</h2>
+      <div className="blog-list" role="feed" aria-label="Blog posts">
+        {posts.map(p => (
+          <article key={p.date} className="blog-entry" tabIndex={0}
+            role="article" aria-label={p.title}>
+            <div className="blog-date">{p.date}</div>
+            <div>
+              <div className="blog-title">{p.title}</div>
+              <div className="blog-excerpt">{p.excerpt}</div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ─── Resume ───────────────────────────────────────────────────────────────────
+function Resume() {
+  return (
+    <section id="resume" className="section" aria-labelledby="resume-heading">
+      <div className="section-label">04 // SERVICE RECORD</div>
+      <h2 className="section-title" id="resume-heading">CREW MANIFEST</h2>
+      <div className="resume-grid">
+        <div>
+          <div className="resume-section">
+            <h3 className="resume-section-title">EXPERIENCE</h3>
+            {[
+              { role: 'Senior DevOps Engineer', org: 'REDACTED CORP.', period: '2022 — PRESENT', desc: 'Infrastructure ownership across multi-region AWS. IaC migrations, CI/CD platform design, and on-call culture improvement.' },
+              { role: 'Web Developer / DevOps', org: 'AGENCY (NDA)', period: '2019 — 2022', desc: 'Full-stack web development alongside deployment automation for 20+ client projects.' },
+              { role: 'Systems Administrator', org: 'VARIOUS', period: '2015 — 2019', desc: 'Linux server management, network administration, and the usual chaos of wearing many hats.' },
+            ].map(e => (
+              <div className="resume-entry" key={e.role}>
+                <div className="resume-role">{e.role}</div>
+                <div className="resume-org">{e.org}</div>
+                <div className="resume-period">{e.period}</div>
+                <div className="resume-desc">{e.desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div className="resume-section">
+            <h3 className="resume-section-title">TECHNICAL SYSTEMS</h3>
+            {[
+              ['CLOUD', 'AWS, GCP, DigitalOcean'],
+              ['CONTAINERS', 'Docker, Kubernetes, Helm'],
+              ['IaC', 'Terraform, Ansible, CloudFormation'],
+              ['CI/CD', 'GitHub Actions, GitLab CI, ArgoCD'],
+              ['OBSERVABILITY', 'Prometheus, Grafana, Loki, OTel'],
+              ['LANGUAGES', 'Python, Bash, JavaScript, Go (learning)'],
+              ['WEB', 'HTML/CSS, React, Node, Nginx'],
+            ].map(([k,v]) => (
+              <div key={k} style={{display:'grid', gridTemplateColumns:'110px 1fr', gap:'8px', marginBottom:'10px', fontSize:'12px'}}>
+                <span style={{color:'var(--p-dim)'}}>{k}</span>
+                <span style={{color:'var(--text-body)', fontFamily:'var(--font-body)'}}>{v}</span>
+              </div>
+            ))}
+          </div>
+          <div className="resume-section">
+            <h3 className="resume-section-title">CERTS & TRAINING</h3>
+            {[
+              { name: 'AWS Solutions Architect – Associate', year: '2023' },
+              { name: 'Certified Kubernetes Administrator (CKA)', year: '2022' },
+              { name: 'HashiCorp Terraform Associate', year: '2021' },
+            ].map(c => (
+              <div key={c.name} style={{display:'flex', justifyContent:'space-between', marginBottom:'10px', fontSize:'12px'}}>
+                <span style={{color:'var(--text-body)', fontFamily:'var(--font-body)'}}>{c.name}</span>
+                <span style={{color:'var(--p-dim)'}}>{c.year}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── Contact ──────────────────────────────────────────────────────────────────
+function Contact() {
+  const links = [
+    { icon: '⟩_', name: 'GITHUB', handle: 'github.com/warrenpett', href: '#' },
+    { icon: '◈', name: 'LINKEDIN', handle: 'linkedin.com/in/warrenpett', href: '#' },
+    { icon: '✉', name: 'EMAIL', handle: 'warren@example.com', href: 'mailto:warren@example.com' },
+    { icon: '◉', name: 'RSS', handle: 'warrenpett.dev/feed', href: '#' },
+  ];
+
+  return (
+    <section id="contact" className="section" aria-labelledby="contact-heading">
+      <div className="section-label">05 // OPEN CHANNEL</div>
+      <h2 className="section-title" id="contact-heading">COMMS</h2>
+      <p style={{fontFamily:'var(--font-body)', fontSize:'15px', color:'var(--text-body)', marginBottom:'28px', maxWidth:'480px', lineHeight:'1.7'}}>
+        Hailing frequencies open. Whether it's a collab, a question about something
+        I've written, or you just want to talk shop — reach out.
+      </p>
+      <div className="contact-grid" role="list" aria-label="Contact methods">
+        {links.map(l => (
+          <a key={l.name} href={l.href} className="contact-link"
+            role="listitem" aria-label={`${l.name}: ${l.handle}`}>
+            <div className="contact-icon" aria-hidden="true">{l.icon}</div>
+            <div>
+              <div className="contact-name">{l.name}</div>
+              <div className="contact-handle">{l.handle}</div>
+            </div>
+          </a>
+        ))}
+      </div>
+      <div style={{marginTop:'40px', padding:'16px', border:'1px solid var(--border)', fontSize:'11px', color:'var(--p-dim)'}}>
+        <span style={{color:'var(--amber)'}}>// NOTE:</span> Placeholder links above — update with real handles before going live.
+      </div>
+    </section>
+  );
+}
+
+// ─── Tweaks Panel ─────────────────────────────────────────────────────────────
+function TweaksPanel({ tweaks, setTweaks, visible }) {
+  const update = (k, v) => {
+    const next = {...tweaks, [k]: v};
+    setTweaks(next);
+    window.parent.postMessage({type:'__edit_mode_set_keys', edits: next}, '*');
+    if (k === 'scanlines') {
+      document.body.style.setProperty('--scanline-opacity', v ? '0.06' : '0');
+    }
+  };
+
+  return (
+    <div id="tweaks-panel" className={visible ? 'visible' : ''} role="complementary" aria-label="Design tweaks">
+      <div className="tweaks-title">⚙ TWEAKS</div>
+      <div className="tweak-row">
+        <label className="tweak-label" htmlFor="tw-scanlines">SCANLINES</label>
+        <div className="tweak-toggle">
+          <button className={`tweak-btn ${tweaks.scanlines ? 'active' : ''}`}
+            onClick={() => update('scanlines', true)} id="tw-scanlines-on">ON</button>
+          <button className={`tweak-btn ${!tweaks.scanlines ? 'active' : ''}`}
+            onClick={() => update('scanlines', false)} id="tw-scanlines">OFF</button>
+        </div>
+      </div>
+      <div className="tweak-row">
+        <label className="tweak-label" htmlFor="tw-glow">GLOW INTENSITY</label>
+        <div className="tweak-toggle">
+          {['off','low','medium','high'].map(v => (
+            <button key={v} className={`tweak-btn ${tweaks.glowIntensity === v ? 'active' : ''}`}
+              onClick={() => {
+                update('glowIntensity', v);
+                const map = {off:'none', low:'0 0 4px var(--p-glow)', medium:'0 0 8px var(--p-glow), 0 0 20px var(--p-glow)', high:'0 0 12px var(--p-glow), 0 0 30px var(--p-glow), 0 0 60px var(--p-glow)'};
+                document.querySelectorAll('.glow').forEach(el => el.style.textShadow = map[v]);
+              }}>
+              {v.toUpperCase().slice(0,1)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="tweak-row">
+        <label className="tweak-label" htmlFor="tw-accent">ACCENT</label>
+        <div className="tweak-toggle">
+          {[
+            {name:'GRN', p:'#c8ff00', pd:'#5a8000', pg:'#c8ff0033'},
+            {name:'AMB', p:'#e8a020', pd:'#7a4a08', pg:'#e8a02033'},
+            {name:'CYN', p:'#00e5cc', pd:'#006655', pg:'#00e5cc33'},
+          ].map(c => (
+            <button key={c.name} className={`tweak-btn ${tweaks.accentColor === c.name ? 'active' : ''}`}
+              onClick={() => {
+                update('accentColor', c.name);
+                document.documentElement.style.setProperty('--p', c.p);
+                document.documentElement.style.setProperty('--p-dim', c.pd);
+                document.documentElement.style.setProperty('--p-glow', c.pg);
+              }}>
+              {c.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Boot Sequence ────────────────────────────────────────────────────────────
+function runBoot(onDone) {
+  const lines = [
+    { text: 'WEYLAND-YUTANI CORP. COMMERCIAL STARSHIP SYSTEMS', cls: 'dim', delay: 0 },
+    { text: 'MU/TH/UR 6000 — SYSTEM INITIALISATION', cls: '', delay: 200 },
+    { text: '────────────────────────────────────────', cls: 'dim', delay: 350 },
+    { text: 'MEMORY CHECK ........ 2097152K OK', cls: 'dim', delay: 600 },
+    { text: 'LIFE SUPPORT ........ NOMINAL', cls: 'dim', delay: 850 },
+    { text: 'PROPULSION .......... ONLINE', cls: 'dim', delay: 1050 },
+    { text: 'NAVIGATION .......... ONLINE', cls: 'dim', delay: 1250 },
+    { text: 'CREW MANIFEST ....... LOADING', cls: 'dim', delay: 1450 },
+    { text: '  — W. PETT ........... ENGINEER', cls: '', delay: 1700 },
+    { text: '────────────────────────────────────────', cls: 'dim', delay: 1900 },
+    { text: 'ALERT: HULL INTEGRITY 94.7% — MINOR DAMAGE LOGGED', cls: 'amber', delay: 2100 },
+    { text: '────────────────────────────────────────', cls: 'dim', delay: 2300 },
+    { text: 'SYSTEM READY. CREW ACCESS GRANTED.', cls: '', delay: 2600 },
+  ];
+
+  const el = document.getElementById('boot-screen');
+  if (!el) return onDone();
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) { el.classList.add('hidden'); onDone(); return; }
+
+  lines.forEach(({ text, cls, delay }) => {
+    setTimeout(() => {
+      const line = document.createElement('div');
+      line.className = `boot-line ${cls}`;
+      line.textContent = text;
+      el.appendChild(line);
+    }, delay);
+  });
+
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.6s';
+    setTimeout(() => { el.classList.add('hidden'); onDone(); }, 600);
+  }, 3200);
+}
+
+// ─── App ──────────────────────────────────────────────────────────────────────
+function App() {
+  const [activeSection, setActiveSection] = useState('about');
+  const [tweaks, setTweaks] = useState(TWEAK_DEFAULTS);
+  const [tweaksVisible, setTweaksVisible] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Intersection observer for active section
+  useEffect(() => {
+    const sections = ['about','projects','blog','resume','contact'];
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) setActiveSection(e.target.id); });
+    }, { threshold: 0.3 });
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+    return () => obs.disconnect();
+  }, []);
+
+  // Tweaks toggle
+  useEffect(() => {
+    window.addEventListener('message', e => {
+      if (e.data?.type === '__activate_edit_mode') setTweaksVisible(true);
+      if (e.data?.type === '__deactivate_edit_mode') setTweaksVisible(false);
+    });
+    window.parent.postMessage({type:'__edit_mode_available'}, '*');
+  }, []);
+
+  const handleNav = useCallback((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 20;
+    window.scrollTo({ top, behavior: 'smooth' });
+    setActiveSection(id);
+    setSidebarOpen(false);
+  }, []);
+
+  // Mobile sidebar toggle
+  useEffect(() => {
+    const btn = document.getElementById('menu-btn');
+    if (!btn) return;
+    const toggle = () => {
+      setSidebarOpen(o => {
+        const next = !o;
+        btn.setAttribute('aria-expanded', String(next));
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar) sidebar.classList.toggle('open', next);
+        return next;
+      });
+    };
+    btn.addEventListener('click', toggle);
+    return () => btn.removeEventListener('click', toggle);
+  }, []);
+
+  return (
+    <>
+      <Sidebar activeSection={activeSection} onNav={handleNav} />
+      <main id="main" tabIndex={-1}>
+        <Hero />
+        <About />
+        <Projects />
+        <Blog />
+        <Resume />
+        <Contact />
+        <footer style={{padding:'24px 48px', fontSize:'10px', color:'var(--p-dim)', letterSpacing:'2px', borderTop:'1px solid var(--border2)', display:'flex', justifyContent:'space-between', flexWrap:'wrap', gap:'12px'}}>
+          <span>USCSS NOSTROMO // 180924609 // WEYLAND-YUTANI</span>
+          <span>W. PETT // {new Date().getFullYear()}</span>
+        </footer>
+      </main>
+      <TweaksPanel tweaks={tweaks} setTweaks={setTweaks} visible={tweaksVisible} />
+    </>
+  );
+}
+
+// ─── Boot then render ─────────────────────────────────────────────────────────
+runBoot(() => {
+  const appEl = document.getElementById('app');
+  appEl.style.opacity = '0';
+  appEl.style.transition = 'opacity 0.5s';
+  appEl.style.opacity = '1';
+  const root = ReactDOM.createRoot(appEl);
+  root.render(<App />);
+});
+</script>
+</body>
+</html>
